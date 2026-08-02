@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="padding: 0 16px; margin-top: 20px; padding-bottom: 60px;">
+
+    <a href="/teachers" style="display: inline-flex; align-items: center; gap: 6px; color: #64748b; text-decoration: none; font-size: 0.85rem; margin-bottom: 16px;">
+        <i class="fa-solid fa-arrow-left"></i> Orqaga
+    </a>
+
+    <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
+        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+            <div style="width: 60px; height: 60px; background: #eff6ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #2563eb; font-weight: 700; font-size: 1.3rem;">
+                {{ teacher.name[0] if teacher.name else 'O' }}
+            </div>
+            <div>
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #0f172a;">{{ teacher.name }}</h3>
+                <span style="font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 10px;
+                             {% if teacher.status == 'inactive' %}background:#fef2f2;color:#ef4444;{% else %}background:#ecfdf5;color:#059669;{% endif %}">
+                    {{ 'Nofaol' if teacher.status == 'inactive' else 'Faol' }}
+                </span>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem;">
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
+                <span style="color: #64748b;">Fani</span><span style="font-weight: 600;">{{ teacher.subject or '—' }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
+                <span style="color: #64748b;">Lavozimi</span><span style="font-weight: 600;">{{ teacher.position or "Oddiy o'qituvchi" }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
+                <span style="color: #64748b;">Sinflar</span><span style="font-weight: 600;">{{ teacher.classes or '—' }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
+                <span style="color: #64748b;">Telefon</span><span style="font-weight: 600;">{{ teacher.phone or '—' }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
+                <span style="color: #64748b;">Email</span><span style="font-weight: 600;">{{ teacher.email or '—' }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
+                <span style="color: #64748b;">Jinsi</span><span style="font-weight: 600;">{{ teacher.gender or '—' }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
+                <span style="color: #64748b;">Tug'ilgan sana</span><span style="font-weight: 600;">{{ teacher.birth_date or '—' }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0;">
+                <span style="color: #64748b;">Ishga kirgan sana</span><span style="font-weight: 600;">{{ teacher.hire_date or '—' }}</span>
+            </div>
+        </div>
+
+        <form action="/teacher/delete/{{ teacher.id }}" method="POST" onsubmit="return confirm('Haqiqatan ham ushbu o\'qituvchini o\'chirib tashlamoqchisiz?');" style="margin-top: 20px;">
+            <button type="submit" style="width: 100%; padding: 12px; background: #fef2f2; color: #ef4444; border: none; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
+                <i class="fa-solid fa-trash"></i> O'qituvchini o'chirish
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
