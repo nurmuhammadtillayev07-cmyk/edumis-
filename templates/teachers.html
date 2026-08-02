@@ -1,18 +1,150 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<div style="padding: 16px; margin-top: 15px;">
-    <h3 style="font-size: 1.15rem; font-weight: 700; color: #1e3a8a; margin-bottom: 16px;">O'qituvchilar tarkibi</h3>
-    <div style="display: flex; flex-direction: column; gap: 12px;">
-        {% for teacher in teachers %}
-        <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); display: flex; justify-content: space-between; align-items: center;">
-            <div>
-                <h4 style="font-size: 0.95rem; font-weight: 600; color: #0f172a;">{{ teacher.name }}</h4>
-                <p style="font-size: 0.8rem; color: #2563eb; font-weight: 500; margin-top: 2px;">Fani: {{ teacher.subject }}</p>
+<div style="padding: 0 16px; margin-top: 20px; padding-bottom: 60px;">
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: #1e3a8a;">O'qituvchilar tarkibi</h3>
+        <span style="background: #eff6ff; color: #2563eb; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">
+            Jami: {{ teachers|length }} ta
+        </span>
+    </div>
+
+    <form action="/teachers" method="GET" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;">
+        <div style="flex: 1; min-width: 160px; position: relative;">
+            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.8rem;"></i>
+            <input type="text" name="q" value="{{ query }}" placeholder="Ism, fan yoki telefon bo'yicha qidirish..."
+                   style="width: 100%; padding: 12px 12px 12px 36px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.85rem; outline: none;">
+        </div>
+        <select name="subject" onchange="this.form.submit()"
+                style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.85rem; outline: none; background: white;">
+            <option value="">Barcha fanlar</option>
+            {% for s in all_subjects %}
+            <option value="{{ s }}" {{ 'selected' if s == selected_subject else '' }}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <select name="position" onchange="this.form.submit()"
+                style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.85rem; outline: none; background: white;">
+            <option value="">Barcha lavozimlar</option>
+            {% for p in positions %}
+            <option value="{{ p }}" {{ 'selected' if p == selected_position else '' }}>{{ p }}</option>
+            {% endfor %}
+        </select>
+        <select name="status" onchange="this.form.submit()"
+                style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.85rem; outline: none; background: white;">
+            <option value="">Holati</option>
+            <option value="active" {{ 'selected' if selected_status == 'active' else '' }}>Faol</option>
+            <option value="inactive" {{ 'selected' if selected_status == 'inactive' else '' }}>Nofaol</option>
+        </select>
+        {% if query or selected_subject or selected_position or selected_status %}
+        <a href="/teachers" style="padding: 12px 14px; background: #f1f5f9; color: #64748b; border-radius: 10px; text-decoration: none; font-size: 0.85rem; display: flex; align-items: center;">
+            <i class="fa-solid fa-xmark"></i>
+        </a>
+        {% endif %}
+    </form>
+
+    <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 30px; box-shadow: 0 4px 14px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; border-top: 4px solid #2563eb;">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: #2563eb; margin-bottom: 16px;">
+            <i class="fa-solid fa-user-plus"></i> Yangi o'qituvchi qo'shish
+        </h4>
+
+        <form action="/teacher/add" method="POST" style="display: flex; flex-direction: column; gap: 12px;">
+            <input type="text" name="full_name" placeholder="F.I.Sh (Masalan: Karimova Nodira)" required
+                   style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none;">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <input type="text" name="subject" placeholder="Fan (Masalan: Matematika)" required
+                       style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none;">
+                <input type="tel" name="phone" placeholder="Telefon (+998901234567)" required
+                       style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none;">
             </div>
-            <a href="tel:{{ teacher.phone }}" style="color: #2563eb; font-size: 1.1rem;"><i class="fa-solid fa-phone"></i></a>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <select name="position" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none; background: white;">
+                    {% for p in positions %}
+                    <option value="{{ p }}">{{ p }}</option>
+                    {% endfor %}
+                </select>
+                <select name="gender" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none; background: white;">
+                    <option value="Erkak">Erkak</option>
+                    <option value="Ayol">Ayol</option>
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <input type="date" name="birth_date" placeholder="Tug'ilgan sana"
+                       style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none;">
+                <input type="date" name="hire_date" placeholder="Ishga kirgan sana"
+                       style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none;">
+            </div>
+
+            <input type="email" name="email" placeholder="Email (ixtiyoriy)"
+                   style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none;">
+
+            <input type="text" name="classes" placeholder="Sinflar, vergul bilan (Masalan: 5-A, 6-B, 7-C)"
+                   style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none;">
+
+            <div style="border-top: 1px dashed #e2e8f0; padding-top: 12px; margin-top: 4px;">
+                <p style="font-size: 0.78rem; color: #64748b; margin-bottom: 8px;">
+                    Tizimga kirish uchun login kiriting (ixtiyoriy — bo'sh qoldirsangiz, o'qituvchi tizimga kira olmaydi):
+                </p>
+                <input type="text" name="username" placeholder="Login (Masalan: nodira.k)"
+                       style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none;">
+                <p style="font-size: 0.72rem; color: #94a3b8; margin-top: 6px;">
+                    Vaqtinchalik parol avtomatik: <b>teacher123</b> (o'qituvchi birinchi kirishda uni Sozlamalar → Xavfsizlik bo'limidan almashtirishi kerak)
+                </p>
+            </div>
+
+            <button type="submit" style="width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.2s;">
+                Bazaga saqlash
+            </button>
+        </form>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+        {% for teacher in teachers %}
+        <div style="background: white; border-radius: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid #f1f5f9;">
+
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <div style="width: 45px; height: 45px; background: #eff6ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #2563eb; font-weight: 700;">
+                    {{ teacher.name[0] if teacher.name else 'O' }}
+                </div>
+                <div>
+                    <h4 style="font-size: 0.95rem; font-weight: 600; color: #0f172a; margin-bottom: 2px;">
+                        {{ teacher.name }}
+                        <span style="font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin-left: 6px;
+                                     {% if teacher.status == 'inactive' %}background:#fef2f2;color:#ef4444;{% else %}background:#ecfdf5;color:#059669;{% endif %}">
+                            {{ 'Nofaol' if teacher.status == 'inactive' else 'Faol' }}
+                        </span>
+                    </h4>
+                    <p style="font-size: 0.8rem; color: #64748b;">
+                        Fani: <span style="background: #eff6ff; padding: 2px 6px; border-radius: 4px; color: #2563eb; font-weight: 600;">{{ teacher.subject }}</span>
+                        &nbsp;|&nbsp; {{ teacher.position or "Oddiy o'qituvchi" }}
+                    </p>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <a href="tel:{{ teacher.phone }}" style="width: 32px; height: 32px; background: #eff6ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #2563eb; text-decoration: none;">
+                    <i class="fa-solid fa-phone" style="font-size: 0.8rem;"></i>
+                </a>
+
+                <form action="/teacher/delete/{{ teacher.id }}" method="POST" onsubmit="return confirm('Haqiqatan ham ushbu o\'qituvchini o\'chirib tashlamoqchisiz?');" style="margin: 0;">
+                    <button type="submit" style="width: 32px; height: 32px; background: #fef2f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ef4444; border: none; cursor: pointer;">
+                        <i class="fa-solid fa-trash" style="font-size: 0.8rem;"></i>
+                    </button>
+                </form>
+
+                <a href="/teacher/{{ teacher.id }}" style="width: 32px; height: 32px; background: #eff6ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #2563eb; text-decoration: none;">
+                    <i class="fa-solid fa-chevron-right" style="font-size: 0.8rem;"></i>
+                </a>
+            </div>
+
         </div>
         {% else %}
-        <p style="text-align: center; color: #94a3b8; padding: 30px; font-size: 0.85rem;">Hozircha o'qituvchilar kiritilmagan.</p>
+        <p style="text-align: center; color: #94a3b8; padding: 30px; font-size: 0.85rem;">
+            {% if query or selected_subject or selected_position or selected_status %}Qidiruv bo'yicha hech narsa topilmadi.{% else %}Hozircha o'qituvchilar kiritilmagan.{% endif %}
+        </p>
         {% endfor %}
     </div>
 </div>
